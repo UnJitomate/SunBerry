@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <org.tomato.wallpaper.PreviewPreference android:key="preview" />
+
+    <PreferenceCategory android:title="@string/cat_look">
+        <ListPreference
+            android:key="palette"
+            android:title="@string/palette"
+            android:summary="%s"
+            android:defaultValue="tomato"
+            android:entries="@array/palette_names"
+            android:entryValues="@array/palette_ids" />
+        <ListPreference
+            android:key="theme"
+            android:title="@string/theme"
+            android:summary="%s"
+            android:defaultValue="system"
+            android:entries="@array/theme_names"
+            android:entryValues="@array/theme_ids" />
+        <ListPreference
+            android:key="line_weight"
+            android:title="@string/line_weight"
+            android:summary="%s"
+            android:defaultValue="auto"
+            android:entries="@array/line_weight_names"
+            android:entryValues="@array/line_weight_ids" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/cat_fill">
+        <ListPreference
+            android:key="lock_replay"
+            android:title="@string/lock_replay"
+            android:summary="%s"
+            android:defaultValue="60"
+            android:entries="@array/lock_replay_names"
+            android:entryValues="@array/lock_replay_ids" />
+        <SwitchPreference
+            android:key="unlock_fill"
+            android:title="@string/unlock_fill"
+            android:summary="@string/unlock_fill_summary"
+            android:defaultValue="true" />
+        <ListPreference
+            android:key="boot_speed"
+            android:title="@string/boot_speed"
+            android:summary="%s"
+            android:defaultValue="2"
+            android:entries="@array/boot_speed_names"
+            android:entryValues="@array/boot_speed_ids" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/cat_battery">
+        <SwitchPreference
+            android:key="battery_fade"
+            android:title="@string/battery_fade"
+            android:summary="@string/battery_fade_summary"
+            android:defaultValue="true" />
+        <ListPreference
+            android:key="battery_threshold"
+            android:dependency="battery_fade"
+            android:title="@string/battery_threshold"
+            android:summary="%s"
+            android:defaultValue="40"
+            android:entries="@array/battery_threshold_names"
+            android:entryValues="@array/battery_threshold_ids" />
+        <ListPreference
+            android:key="fps"
+            android:title="@string/fps"
+            android:summary="%s"
+            android:defaultValue="20"
+            android:entries="@array/fps_names"
+            android:entryValues="@array/fps_ids" />
+    </PreferenceCategory>
+</PreferenceScreen>

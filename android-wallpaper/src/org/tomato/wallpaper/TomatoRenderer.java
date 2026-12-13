@@ -16,14 +16,12 @@ final class TomatoRenderer {
     private static final int[] LIGHT = {0xFFF6ECDF, 0xFFEAD8C3, 0xFFF6ECDF, 0xFFFFF4D9};
     private static final int[] DARK  = {0xFF1A1517, 0xFF2B2326, 0xFF1A1517, 0xFF140F11};
 
-    private static final int[] COLORS = {
-            0xFF1A5C1C, 0xFFBDBF10, 0xFFF9CC1D, 0xFFE63915, 0xFFC3182A, 0xFF5E2234};
 
     // --- Geometry and wave parameters (Tomato.construct) --------------
     private static final double TAU = Math.PI * 2;
     private static final double R = 2.7, CY = -0.35, DIP = 0.22;
     private static final double YT = CY + R, YB = CY - R, H = YT - YB;
-    private static final int N = COLORS.length;
+    private static final int N = 6;                 // colour bands
     private static final double A = 0.04 * H, GAP = H / N;
     private static final double K = TAU / 3.0, PHASE_STEP = Math.PI / 3;
     private static final double OMEGA = 2.4, RISE_SPEED = 1.9, EASE_OUT = 0.3;
@@ -34,8 +32,8 @@ final class TomatoRenderer {
     private static final double TOP_VIS = YT - 0.25 * DIP * R - 0.3;
     private static final double ROOF = YT - DIP * R;
 
-    /** How much faster than the original the unlock animation plays. */
-    static final double BOOT_SPEED = 2.0;
+    /** How much faster than the original the fill-up plays (setting). */
+    private double bootSpeed = 2.0;
 
     // --- Standby loop (Tomato.standby) ---------------------------------
     static final double LOOP_TIME = 10.0;
@@ -74,8 +72,13 @@ final class TomatoRenderer {
     private final float[] xs = new float[SAMPLES];
 
     // Wave colours after desaturation (tomato.py desaturate)
-    private final int[] waveColors = COLORS.clone();
+    private int[] palette = Palettes.TOMATO;
+    private final int[] waveColors = Palettes.TOMATO.clone();
     private double saturation = 1;
+
+    // Outline weight: "auto" thickens on physically small tomatoes
+    private String lineWeight = "auto";
+    private float density = 1;
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -108,14 +111,40 @@ final class TomatoRenderer {
 
     int background(boolean dark) { return (dark ? DARK : LIGHT)[0]; }
 
-    int accent() { return COLORS[4]; }
+    int accent() { return palette[4]; }
+
+    void setPalette(int[] p) {
+        if (p == palette) return;
+        palette = p;
+        recolour();
+    }
+
+    void setBootSpeed(double s) {
+        if (s <= 0 || s == bootSpeed) return;
+        if (booting) {                              // keep the current position
+            long now = System.nanoTime();
+            double tb = (now - bootStart) * bootSpeed;
+            bootStart = now - (long) (tb / s);
+        }
+        bootSpeed = s;
+    }
+
+    void setLineWeight(String w) {
+        lineWeight = w == null ? "auto" : w;
+        updateStroke();
+    }
 
     /** 1 keeps the colours, 0 turns them into matching greys. */
     void setSaturation(double amount) {
         if (amount == saturation) return;
         saturation = amount;
+        recolour();
+    }
+
+    private void recolour() {
+        double amount = saturation;
         for (int i = 0; i < N; i++) {
-            int c = COLORS[i];
+            int c = palette[i];
             double r = (c >> 16 & 0xFF) / 255.0, g = (c >> 8 & 0xFF) / 255.0, b = (c & 0xFF) / 255.0;
             double grey = 0.299 * r + 0.587 * g + 0.114 * b;
             waveColors[i] = 0xFF000000
@@ -212,14 +241,14 @@ final class TomatoRenderer {
 
     private void pose(long now) {
         if (booting) {
-            double tb = (now - bootStart) / 1e9 * BOOT_SPEED;
+            double tb = (now - bootStart) / 1e9 * bootSpeed;
             if (tb < bootLen) {
                 bootPose(Math.max(0, tb));
                 return;
             }
             // hand over to the loop exactly where the boot stopped
             booting = false;
-            loopStart = bootStart + (long) (bootLen / BOOT_SPEED * 1e9);
+            loopStart = bootStart + (long) (bootLen / bootSpeed * 1e9);
             phaseOffset = bootEndPhase;
         }
         if (loopStart < 0) loopStart = now;
@@ -253,13 +282,24 @@ final class TomatoRenderer {
         mask.addPath(silhouette);
         mask.setFillType(Path.FillType.EVEN_ODD);
 
-        // Thicker outlines when the tomato is physically small (phones), so
-        // the cut lines still read clearly. 1x at REF_DP wide, up to MAX_BOOST.
-        double tomatoDp = tomatoW * scale / density;
-        double boost = Math.max(1.0, Math.min(MAX_BOOST, Math.sqrt(REF_DP / tomatoDp)));
-        stroke.setStrokeWidth((float) (LINE_WIDTH * scale * boost));
+        this.density = density;
+        updateStroke();
         for (int k = 0; k < SAMPLES; k++)
             xs[k] = (float) (X_MIN + (X_MAX - X_MIN) * k / (SAMPLES - 1));
+    }
+
+    /** Outline width. "auto": thicker when the tomato is physically small
+     *  (phones), 1x at REF_DP wide up to MAX_BOOST; "thin": original weight;
+     *  "bold": MAX_BOOST everywhere. */
+    private void updateStroke() {
+        double boost;
+        if ("thin".equals(lineWeight)) boost = 1;
+        else if ("bold".equals(lineWeight)) boost = MAX_BOOST;
+        else {
+            double tomatoDp = 2 * 1.1 * R * scale / density;
+            boost = Math.max(1.0, Math.min(MAX_BOOST, Math.sqrt(REF_DP / tomatoDp)));
+        }
+        stroke.setStrokeWidth((float) (LINE_WIDTH * scale * boost));
     }
 
     private float sx(double x) { return (float) (ox + scale * x); }

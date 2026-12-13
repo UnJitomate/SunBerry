@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.res.Configuration;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.os.Handler;
 import android.os.Looper;
@@ -13,6 +13,7 @@ import android.view.Choreographer;
 import android.view.SurfaceHolder;
 
 import android.os.BatteryManager;
+import android.preference.PreferenceManager;
 import android.util.Log;
 
 import java.lang.reflect.Constructor;
@@ -20,27 +21,10 @@ import java.lang.reflect.Method;
 
 public class TomatoWallpaperService extends WallpaperService {
 
-    /** Frame rate of the idle loop. The fill-up animation runs at the display rate. */
-    static final int LOOP_FPS = 20;
-    private static final long LOOP_FRAME_NS = 1_000_000_000L / LOOP_FPS;
+    // The idle loop runs at the "fps" setting; the fill-up at the display rate.
     private static final long VSYNC_SLACK_NS = 6_000_000L;   // wake a bit early, then align to vsync
 
-    /** Colours stay fully saturated above this battery level, then fade
-     *  linearly towards MIN_SATURATION at 0 %. */
-    static final double FULL_COLOUR_BATTERY = 0.40;
-    static final double MIN_SATURATION = 0.15;
-
-    /** On the lock screen, the fill-up replays when the screen comes on after
-     *  being off for at least this long. */
-    static final long LOCK_REPLAY_AFTER_NS = 60_000_000_000L;
-
     private static final String TAG = "TomatoWallpaper";
-
-    static double saturationFor(double battery) {
-        if (battery >= FULL_COLOUR_BATTERY) return 1;
-        double f = Math.max(0, battery) / FULL_COLOUR_BATTERY;
-        return MIN_SATURATION + (1 - MIN_SATURATION) * f;
-    }
 
     /** Battery fraction 0..1 from an ACTION_BATTERY_CHANGED intent, or -1. */
     static double batteryFraction(Intent i) {
@@ -55,15 +39,11 @@ public class TomatoWallpaperService extends WallpaperService {
         return new TomatoEngine();
     }
 
-    /** Follows the system light/dark setting (re-read every frame). */
-    private boolean isDark() {
-        int night = getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK;
-        return night == Configuration.UI_MODE_NIGHT_YES;
-    }
-
-    private class TomatoEngine extends Engine implements Choreographer.FrameCallback {
+    private class TomatoEngine extends Engine implements Choreographer.FrameCallback,
+            SharedPreferences.OnSharedPreferenceChangeListener {
         private final TomatoRenderer renderer = new TomatoRenderer();
+        private Settings settings = Settings.load(TomatoWallpaperService.this);
+        private double batteryLevel = -1;
         private final Handler handler = new Handler(Looper.getMainLooper());
         private boolean visible, hasSurface, receiverRegistered, batteryRegistered;
         private boolean loggedCanvas;
@@ -90,7 +70,7 @@ public class TomatoWallpaperService extends WallpaperService {
                 } else if (Intent.ACTION_USER_PRESENT.equals(a)) {
                     // Unlocked. If this wallpaper is on the lock screen too,
                     // it already played when the screen came on.
-                    if (!showsOnLockScreen()) {
+                    if (settings.unlockFill && !showsOnLockScreen()) {
                         renderer.startBoot(System.nanoTime());
                         schedule();
                     }
@@ -104,7 +84,8 @@ public class TomatoWallpaperService extends WallpaperService {
         private boolean maybeReplayAfterScreenOff() {
             if (screenOffAt < 0) return false;
             long now = System.nanoTime();
-            if (now - screenOffAt < LOCK_REPLAY_AFTER_NS || !showsOnLockScreen()) {
+            long after = settings.lockReplayNs;
+            if (after < 0 || now - screenOffAt < after || !showsOnLockScreen()) {
                 if (isInteractive()) screenOffAt = -1;
                 return false;
             }
@@ -147,7 +128,22 @@ public class TomatoWallpaperService extends WallpaperService {
 
         private void updateBattery(Intent intent) {
             double b = batteryFraction(intent);
-            if (b >= 0) renderer.setSaturation(saturationFor(b));
+            if (b >= 0) batteryLevel = b;
+            renderer.setSaturation(settings.saturationFor(batteryLevel));
+        }
+
+        @Override
+        public void onSharedPreferenceChanged(SharedPreferences p, String key) {
+            settings = Settings.load(TomatoWallpaperService.this);
+            settings.applyTo(renderer);
+            renderer.setSaturation(settings.saturationFor(batteryLevel));
+            lastDark = -1;                         // re-send colours (theme may differ)
+            if (visible) schedule();
+        }
+
+        /** Light/dark from the theme setting (system = follow the device). */
+        private boolean isDark() {
+            return settings.isDark(TomatoWallpaperService.this);
         }
 
         TomatoEngine() {
@@ -161,6 +157,9 @@ public class TomatoWallpaperService extends WallpaperService {
         @Override
         public void onCreate(SurfaceHolder holder) {
             super.onCreate(holder);
+            settings.applyTo(renderer);
+            PreferenceManager.getDefaultSharedPreferences(TomatoWallpaperService.this)
+                    .registerOnSharedPreferenceChangeListener(this);
             renderer.startBoot(System.nanoTime());  // fill up when first shown
             Log.i(TAG, "engine created, preview=" + isPreview()
                     + " lockScreen=" + showsOnLockScreen());
@@ -204,6 +203,8 @@ public class TomatoWallpaperService extends WallpaperService {
         @Override
         public void onDestroy() {
             stop();
+            PreferenceManager.getDefaultSharedPreferences(TomatoWallpaperService.this)
+                    .unregisterOnSharedPreferenceChangeListener(this);
             if (batteryRegistered) {
                 unregisterReceiver(battery);
                 batteryRegistered = false;
@@ -220,14 +221,15 @@ public class TomatoWallpaperService extends WallpaperService {
             Choreographer.getInstance().removeFrameCallback(this);
         }
 
-        /** Next frame: every vsync while booting, else LOOP_FPS. The handler
+        /** Next frame: every vsync while booting, else at the fps setting. The handler
          *  sleeps until just before the frame is due, so the CPU is not woken
          *  on every vsync; the choreographer then lines it up with vsync. */
         private void schedule() {
             stop();
             if (!visible || !hasSurface) return;
             long wait = renderer.isBooting() ? 0
-                    : lastFrame + LOOP_FRAME_NS - VSYNC_SLACK_NS - System.nanoTime();
+                    : lastFrame + 1_000_000_000L / Math.max(1, settings.fps)
+                      - VSYNC_SLACK_NS - System.nanoTime();
             if (wait <= 0) Choreographer.getInstance().postFrameCallback(this);
             else handler.postDelayed(wake, wait / 1_000_000L);
         }

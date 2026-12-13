@@ -4,4 +4,23 @@
     <string name="wallpaper_name">Tomato</string>
     <string name="author">Tomato</string>
     <string name="description">The tomato boot logo, gently swelling and drifting. Follows the system light/dark theme.</string>
+    <string name="settings_title">Tomato settings</string>
+    <string name="preview_description">Wallpaper preview. Tap to replay the fill-up.</string>
+
+    <string name="cat_look">Look</string>
+    <string name="palette">Palette</string>
+    <string name="theme">Theme</string>
+    <string name="line_weight">Outline weight</string>
+
+    <string name="cat_fill">Fill-up animation</string>
+    <string name="lock_replay">Lock screen fill-up</string>
+    <string name="unlock_fill">Fill up on unlock</string>
+    <string name="unlock_fill_summary">When the wallpaper is only on the home screen</string>
+    <string name="boot_speed">Speed</string>
+
+    <string name="cat_battery">Battery</string>
+    <string name="battery_fade">Fade colours on low battery</string>
+    <string name="battery_fade_summary">Colours drain towards grey as the battery runs down</string>
+    <string name="battery_threshold">Start fading</string>
+    <string name="fps">Frame rate</string>
 </resources>

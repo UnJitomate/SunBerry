@@ -13,7 +13,7 @@ python3 -I tools/gen_geometry.py ../tomato-logo.svg src/org/tomato/wallpaper/Geo
 
 aapt2 compile --dir res -o "$OUT/res.zip"
 aapt2 link -o "$OUT/unsigned.apk" -I "$ANDROID_JAR" --manifest AndroidManifest.xml \
-    --java "$OUT/gen" --min-sdk-version 23 --target-sdk-version 35 "$OUT/res.zip"
+    --java "$OUT/gen" --min-sdk-version 23 --target-sdk-version 34 "$OUT/res.zip"
 
 javac -nowarn -source 8 -target 8 -Xlint:-options -bootclasspath "$ANDROID_JAR" -classpath "$ANDROID_JAR" \
     -sourcepath stubs -implicit:none -d "$OUT/classes" $(find src "$OUT/gen" -name '*.java')
