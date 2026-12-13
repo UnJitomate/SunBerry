@@ -12,6 +12,13 @@
             android:entries="@array/palette_names"
             android:entryValues="@array/palette_ids" />
         <ListPreference
+            android:key="background"
+            android:title="@string/background"
+            android:summary="%s"
+            android:defaultValue="theme"
+            android:entries="@array/background_names"
+            android:entryValues="@array/background_ids" />
+        <ListPreference
             android:key="theme"
             android:title="@string/theme"
             android:summary="%s"

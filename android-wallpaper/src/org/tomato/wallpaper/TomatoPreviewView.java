@@ -67,7 +67,7 @@ final class TomatoPreviewView extends View
     @Override public boolean performClick() { return super.performClick(); }
 
     @Override protected void onDraw(Canvas c) {
-        renderer.draw(c, System.nanoTime(), settings.isDark(getContext()));
+        renderer.draw(c, System.nanoTime(), settings.colours(getContext()));
         if (renderer.isBooting()) postInvalidateOnAnimation();
         else postInvalidateDelayed(1000L / Math.max(1, settings.fps));
     }

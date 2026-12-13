@@ -11,10 +11,6 @@ import android.graphics.RectF;
  *  All maths is in manim units, mapped to the screen in setSize(). */
 final class TomatoRenderer {
 
-    // --- Themes (tomato.py THEMES) -------------------------------------
-    //                                  background  empty_fill  line        seed
-    private static final int[] LIGHT = {0xFFF6ECDF, 0xFFEAD8C3, 0xFFF6ECDF, 0xFFFFF4D9};
-    private static final int[] DARK  = {0xFF1A1517, 0xFF2B2326, 0xFF1A1517, 0xFF140F11};
 
 
     // --- Geometry and wave parameters (Tomato.construct) --------------
@@ -108,8 +104,6 @@ final class TomatoRenderer {
     private static double bandEdge(double u) {
         return TOP_VIS - (TOP_VIS - YB) * (u - MIDDLE_BIAS * Math.sin(TAU * u) / TAU);
     }
-
-    int background(boolean dark) { return (dark ? DARK : LIGHT)[0]; }
 
     int accent() { return palette[4]; }
 
@@ -315,9 +309,9 @@ final class TomatoRenderer {
     }
 
     // --- Drawing ---------------------------------------------------------------
-    void draw(Canvas c, long now, boolean dark) {
+    /** @param th {background, empty_fill, line, seed}, see Backgrounds */
+    void draw(Canvas c, long now, int[] th) {
         pose(now);
-        int[] th = dark ? DARK : LIGHT;
         double a = A * amp;
 
         c.drawColor(th[0]);

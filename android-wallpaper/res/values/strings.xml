@@ -9,7 +9,8 @@
 
     <string name="cat_look">Look</string>
     <string name="palette">Palette</string>
-    <string name="theme">Theme</string>
+    <string name="background">Background</string>
+    <string name="theme">Theme (for the cream / dark background)</string>
     <string name="line_weight">Outline weight</string>
 
     <string name="cat_fill">Fill-up animation</string>

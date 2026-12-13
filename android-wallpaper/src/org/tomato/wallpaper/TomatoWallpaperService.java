@@ -47,7 +47,7 @@ public class TomatoWallpaperService extends WallpaperService {
         private final Handler handler = new Handler(Looper.getMainLooper());
         private boolean visible, hasSurface, receiverRegistered, batteryRegistered;
         private boolean loggedCanvas;
-        private int lastDark = -1;
+        private int lastBackground;                // last background sent to the system
         private long lastFrame;
         private Method lockHardware;               // SurfaceHolder.lockHardwareCanvas, API 26+
 
@@ -137,13 +137,14 @@ public class TomatoWallpaperService extends WallpaperService {
             settings = Settings.load(TomatoWallpaperService.this);
             settings.applyTo(renderer);
             renderer.setSaturation(settings.saturationFor(batteryLevel));
-            lastDark = -1;                         // re-send colours (theme may differ)
+            lastBackground = 0;                    // re-send colours (background may differ)
             if (visible) schedule();
         }
 
-        /** Light/dark from the theme setting (system = follow the device). */
-        private boolean isDark() {
-            return settings.isDark(TomatoWallpaperService.this);
+        /** {background, empty_fill, line, seed} from the background and
+         *  theme settings (theme "system" follows the device). */
+        private int[] colours() {
+            return settings.colours(TomatoWallpaperService.this);
         }
 
         TomatoEngine() {
@@ -252,10 +253,10 @@ public class TomatoWallpaperService extends WallpaperService {
                         loggedCanvas = true;
                         Log.i(TAG, "hardware accelerated canvas: " + c.isHardwareAccelerated());
                     }
-                    boolean dark = isDark();
-                    renderer.draw(c, now, dark);
-                    if (lastDark != (dark ? 1 : 0)) {
-                        lastDark = dark ? 1 : 0;
+                    int[] th = colours();
+                    renderer.draw(c, now, th);
+                    if (lastBackground != th[0]) {
+                        lastBackground = th[0];
                         notifyColors();
                     }
                 }
@@ -282,9 +283,10 @@ public class TomatoWallpaperService extends WallpaperService {
          *  by reflection because this compiles against android-23. */
         public android.app.WallpaperColors onComputeColors() {
             try {
-                boolean dark = isDark();
+                int bg = colours()[0];
+                boolean dark = !Backgrounds.isLight(bg);
                 Method valueOf = Class.forName("android.graphics.Color").getMethod("valueOf", int.class);
-                Object primary = valueOf.invoke(null, renderer.background(dark));
+                Object primary = valueOf.invoke(null, bg);
                 Object secondary = valueOf.invoke(null, renderer.accent());
                 Class<?> colorCls = Class.forName("android.graphics.Color");
                 Class<?> wc = Class.forName("android.app.WallpaperColors");

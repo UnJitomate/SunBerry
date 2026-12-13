@@ -14,8 +14,23 @@
         <item>tomato</item><item>ripe</item><item>zebra</item><item>golden</item><item>cherokee</item><item>ace</item><item>apple</item>
     </string-array>
 
+    <!-- ids must match Backgrounds.java -->
+    <string-array name="background_names">
+        <item>Cream / dark (follows Theme)</item>
+        <item>OLED black</item>
+        <item>Midnight blue</item>
+        <item>Forest</item>
+        <item>Plum</item>
+        <item>Sky</item>
+        <item>Blush</item>
+    </string-array>
+    <string-array name="background_ids">
+        <item>theme</item><item>oled</item><item>midnight</item><item>forest</item>
+        <item>plum</item><item>sky</item><item>blush</item>
+    </string-array>
+
     <string-array name="theme_names">
-        <item>Follow system</item><item>Light</item><item>Dark</item>
+        <item>Follow system</item><item>Light (cream)</item><item>Dark</item>
     </string-array>
     <string-array name="theme_ids">
         <item>system</item><item>light</item><item>dark</item>

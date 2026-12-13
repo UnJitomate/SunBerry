@@ -8,7 +8,8 @@ import android.preference.PreferenceManager;
 /** User settings (res/xml/settings.xml), read into one immutable snapshot. */
 final class Settings {
     final String palette;
-    final String theme;              // system | light | dark
+    final String theme;              // system | light | dark (default background)
+    final String background;         // see Backgrounds
     final int fps;                   // idle loop frame rate
     final double bootSpeed;          // fill-up speed vs the original
     final long lockReplayNs;         // < 0: never; 0: every time the screen turns on
@@ -22,6 +23,7 @@ final class Settings {
     private Settings(SharedPreferences p) {
         palette = p.getString("palette", Palettes.DEFAULT);
         theme = p.getString("theme", "system");
+        background = p.getString("background", Backgrounds.DEFAULT);
         fps = parseInt(p.getString("fps", "20"), 20);
         bootSpeed = parseDouble(p.getString("boot_speed", "2"), 2);
         long replay = parseInt(p.getString("lock_replay", "60"), 60);
@@ -42,6 +44,11 @@ final class Settings {
         int night = c.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK;
         return night == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** {background, empty_fill, line, seed} for the current settings. */
+    int[] colours(Context c) {
+        return Backgrounds.get(background, isDark(c));
     }
 
     /** Colours stay fully saturated at or above the threshold, then fade
