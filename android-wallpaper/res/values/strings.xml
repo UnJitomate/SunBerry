@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tomato Live Wallpaper</string>
+    <string name="wallpaper_name">Tomato</string>
+    <string name="author">Tomato</string>
+    <string name="description">The tomato boot logo, gently swelling and drifting. Follows the system light/dark theme.</string>
+</resources>

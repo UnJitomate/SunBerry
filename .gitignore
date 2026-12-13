@@ -1,0 +1,11 @@
+# Android build output
+android-wallpaper/build/
+*.apk
+*.keystore
+*.jks
+
+# manim / Python
+media/
+__pycache__/
+*.pyc
+*.idsig
