@@ -31,9 +31,11 @@ final class Palettes {
             0xFF2F4F2A, 0xFFB65A5E, 0xFF93404F, 0xFF722F45, 0xFF552438, 0xFF3A1A28};
 
     /** Asexual pride flag: black, grey, white, purple. Black and purple
-     *  take two bands each (the top and bottom bands are the smallest). */
+     *  take two bands each (the top and bottom bands are the smallest).
+     *  The black is lifted to charcoal so the dark theme's outlines, seeds
+     *  and background stay visible against it. */
     static final int[] ACE = {
-            0xFF000000, 0xFF000000, 0xFFA3A3A3, 0xFFFFFFFF, 0xFF800080, 0xFF800080};
+            0xFF3C3C3C, 0xFF3C3C3C, 0xFFA3A3A3, 0xFFFFFFFF, 0xFF800080, 0xFF800080};
     /** The 1977-1998 rainbow Apple logo, green to blue. */
     static final int[] APPLE = {
             0xFF61BB46, 0xFFFDB827, 0xFFF5821F, 0xFFE03A3E, 0xFF963D97, 0xFF009DDC};
