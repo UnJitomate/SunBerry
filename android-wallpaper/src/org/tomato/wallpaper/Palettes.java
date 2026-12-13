@@ -9,6 +9,8 @@ final class Palettes {
         if ("zebra".equals(id)) return ZEBRA;
         if ("golden".equals(id)) return GOLDEN;
         if ("cherokee".equals(id)) return CHEROKEE;
+        if ("ace".equals(id)) return ACE;
+        if ("apple".equals(id)) return APPLE;
         return TOMATO;
     }
 
@@ -27,6 +29,14 @@ final class Palettes {
     /** Cherokee Purple: dusky rose to aubergine. */
     static final int[] CHEROKEE = {
             0xFF2F4F2A, 0xFFB65A5E, 0xFF93404F, 0xFF722F45, 0xFF552438, 0xFF3A1A28};
+
+    /** Asexual pride flag: black, grey, white, purple. Black and purple
+     *  take two bands each (the top and bottom bands are the smallest). */
+    static final int[] ACE = {
+            0xFF000000, 0xFF000000, 0xFFA3A3A3, 0xFFFFFFFF, 0xFF800080, 0xFF800080};
+    /** The 1977-1998 rainbow Apple logo, green to blue. */
+    static final int[] APPLE = {
+            0xFF61BB46, 0xFFFDB827, 0xFFF5821F, 0xFFE03A3E, 0xFF963D97, 0xFF009DDC};
 
     private Palettes() {}
 }

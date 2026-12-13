@@ -7,9 +7,11 @@
         <item>Green Zebra</item>
         <item>Golden</item>
         <item>Cherokee Purple</item>
+        <item>Asexual flag</item>
+        <item>Retro rainbow (old Apple logo)</item>
     </string-array>
     <string-array name="palette_ids">
-        <item>tomato</item><item>ripe</item><item>zebra</item><item>golden</item><item>cherokee</item>
+        <item>tomato</item><item>ripe</item><item>zebra</item><item>golden</item><item>cherokee</item><item>ace</item><item>apple</item>
     </string-array>
 
     <string-array name="theme_names">
