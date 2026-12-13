@@ -46,7 +46,6 @@ public class TomatoWallpaperService extends WallpaperService {
         private double batteryLevel = -1;
         private final Handler handler = new Handler(Looper.getMainLooper());
         private boolean visible, hasSurface, receiverRegistered, batteryRegistered;
-        private boolean loggedCanvas;
         private int lastBackground;                // last background sent to the system
         private long lastFrame;
         private Method lockHardware;               // SurfaceHolder.lockHardwareCanvas, API 26+
@@ -162,10 +161,6 @@ public class TomatoWallpaperService extends WallpaperService {
             PreferenceManager.getDefaultSharedPreferences(TomatoWallpaperService.this)
                     .registerOnSharedPreferenceChangeListener(this);
             renderer.startBoot(System.nanoTime());  // fill up when first shown
-            Log.i(TAG, "engine created, preview=" + isPreview()
-                    + " lockScreen=" + showsOnLockScreen());
-            updateBattery(registerReceiver(battery, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)));
-            batteryRegistered = true;
             if (!isPreview()) {
                 IntentFilter f = new IntentFilter(Intent.ACTION_USER_PRESENT);
                 f.addAction(Intent.ACTION_SCREEN_ON);
@@ -193,11 +188,25 @@ public class TomatoWallpaperService extends WallpaperService {
         public void onVisibilityChanged(boolean v) {
             visible = v;
             if (v) {
+                if (!batteryRegistered) {
+                    // sticky: returns the current level straight away
+                    updateBattery(registerReceiver(battery,
+                            new IntentFilter(Intent.ACTION_BATTERY_CHANGED)));
+                    batteryRegistered = true;
+                }
                 maybeReplayAfterScreenOff();
                 drawFrame(System.nanoTime());
                 schedule();
             } else {
                 stop();
+                unregisterBattery();
+            }
+        }
+
+        private void unregisterBattery() {
+            if (batteryRegistered) {
+                unregisterReceiver(battery);
+                batteryRegistered = false;
             }
         }
 
@@ -206,10 +215,7 @@ public class TomatoWallpaperService extends WallpaperService {
             stop();
             PreferenceManager.getDefaultSharedPreferences(TomatoWallpaperService.this)
                     .unregisterOnSharedPreferenceChangeListener(this);
-            if (batteryRegistered) {
-                unregisterReceiver(battery);
-                batteryRegistered = false;
-            }
+            unregisterBattery();
             if (receiverRegistered) {
                 unregisterReceiver(screen);
                 receiverRegistered = false;
@@ -249,10 +255,6 @@ public class TomatoWallpaperService extends WallpaperService {
             try {
                 c = lock(holder);
                 if (c != null) {
-                    if (!loggedCanvas) {
-                        loggedCanvas = true;
-                        Log.i(TAG, "hardware accelerated canvas: " + c.isHardwareAccelerated());
-                    }
                     int[] th = colours();
                     renderer.draw(c, now, th);
                     if (lastBackground != th[0]) {
@@ -306,14 +308,18 @@ public class TomatoWallpaperService extends WallpaperService {
         }
 
         private Canvas lock(SurfaceHolder holder) {
-            if (lockHardware != null) {
-                try {
-                    return (Canvas) lockHardware.invoke(holder);
-                } catch (Exception e) {
-                    lockHardware = null;           // fall back to software
-                }
+            if (lockHardware == null) return holder.lockCanvas();
+            try {
+                return (Canvas) lockHardware.invoke(holder);
+            } catch (java.lang.reflect.InvocationTargetException e) {
+                // The surface could not be locked right now (e.g. being torn
+                // down): skip this frame. Don't fall back to a software lock:
+                // once locked from the CPU, a surface can't go back to the GPU.
+                return null;
+            } catch (Exception e) {
+                lockHardware = null;               // method unusable: software from now on
+                return holder.lockCanvas();
             }
-            return holder.lockCanvas();
         }
     }
 }
