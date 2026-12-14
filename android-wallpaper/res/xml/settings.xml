@@ -3,6 +3,11 @@
 
     <org.tomato.wallpaper.PreviewPreference android:key="preview" />
 
+    <Preference
+        android:key="apply"
+        android:title="@string/apply"
+        android:summary="@string/apply_summary" />
+
     <PreferenceCategory android:title="@string/cat_look">
         <ListPreference
             android:key="palette"

@@ -5,6 +5,9 @@
     <string name="author">Sunberry</string>
     <string name="description">The Sunberry tomato, gently swelling and drifting. Follows the system light/dark theme.</string>
     <string name="settings_title">Sunberry</string>
+    <string name="apply">Apply as wallpaper</string>
+    <string name="apply_unsupported">This phone can\'t preview live wallpapers.</string>
+    <string name="apply_summary">Open the system preview to set Sunberry as your live wallpaper</string>
     <string name="preview_description">Wallpaper preview. Tap to replay the fill-up.</string>
 
     <string name="cat_look">Look</string>
