@@ -26,18 +26,6 @@ so it runs smoothly on a phone.
 - **Settings screen:** a live preview at the top, with every option below it.
   Tap the preview to replay the fill-up.
 
-## Install
-
-Download `Sunberry.apk` and open it on your phone. You may need to allow
-installs from the app you opened it with. The app asks for no permissions.
-
-To set it, open **Sunberry** from the app drawer and tap **Apply as wallpaper**.
-Confirm with the system's **Set wallpaper** button. Some phones hide third-party
-live wallpapers in the wallpaper picker, so the Apply button is the easiest route.
-
-Requires Android 6.0 or newer. Android 14 and newer can also tell whether the
-wallpaper is on the lock screen; older versions assume it is.
-
 ## Settings
 
 | Section | Option | Choices (default in bold) |
