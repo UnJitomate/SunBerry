@@ -1,6 +1,6 @@
 # Sunberry
 
-The tomato is the Sunberry logo. The animation started as a
+The animation started as a
 [manim](https://www.manim.community/) scene, and this app redraws it natively
 so it runs smoothly on a phone.
 
