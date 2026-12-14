@@ -1,9 +1,5 @@
 # Sunberry
 
-A live wallpaper for Android with a striped tomato, cut open to show its seed
-chambers. It swells and drifts gently, and on unlock (or when the lock screen
-wakes) it fills up again from empty, the way the boot animation does.
-
 The tomato is the Sunberry logo. The animation started as a
 [manim](https://www.manim.community/) scene, and this app redraws it natively
 so it runs smoothly on a phone.
