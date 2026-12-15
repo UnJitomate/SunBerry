@@ -1,58 +1,10 @@
-# Sunberry
+# Sunberry (Android)
 
-The animation started as a
-[manim](https://www.manim.community/) scene, and this app redraws it natively
-so it runs smoothly on a phone.
+Live wallpaper for Android: a striped tomato, cut open to show its seed chambers. It swells and drifts, and fills up from empty when the screen wakes.
 
-<p align="center">
-  <img src="android-wallpaper/res/drawable-nodpi/thumb.png" width="320" alt="Sunberry, cream background">
-</p>
+Part of the SunBerry project. The animation source and the raw videos are on the [`SunBerry-L`](https://github.com/UnJitomate/SunBerry/tree/SunBerry-L) branch.
 
-## Features
-
-- **Live standby loop:** a 10-second seamless loop of the finished tomato,
-  with the waves swelling, drifting and bobbing.
-- **Fill-up animation:** plays when the screen comes on after a while on the
-  lock screen, and on unlock for home-screen-only wallpapers. Speed is adjustable.
-- **Palettes:** five colour sets, from the full tomato spectrum to a retro
-  rainbow.
-- **Backgrounds:** cream, OLED black, midnight blue, forest, plum, sky and blush.
-  Each one gets matching outline and seed colours.
-- **Light and dark:** follows the system theme, or can be forced.
-- **Battery-aware:** the colours fade to grey as the battery runs down.
-  The threshold is adjustable.
-- **Light on the battery:** 20 fps by default, drawn on the GPU, and it stops
-  work entirely while the wallpaper is hidden.
-- **Settings screen:** a live preview at the top, with every option below it.
-  Tap the preview to replay the fill-up.
-
-## Settings
-
-| Section | Option | Choices (default in bold) |
-|---|---|---|
-| Look | Palette | **Tomato spectrum**, Ripe red, Green Zebra, Golden, Cherokee Purple, Asexual flag, Retro rainbow |
-| | Background | **Cream / dark (follows Theme)**, OLED black, Midnight blue, Forest, Plum, Sky, Blush |
-| | Theme | **Follow system**, Light, Dark (for the cream / dark background) |
-| | Outline weight | **Auto** (bolder on small screens), Thin, Bold |
-| Fill-up | Lock screen fill-up | Every time the screen turns on, after the screen was off 30 s, **1 min**, 5 min, or never |
-| | Fill up on unlock | **On** / off (home-screen-only wallpapers) |
-| | Speed | Original, 1.5×, **2×**, 3× |
-| Battery | Fade colours on low battery | **On** / off |
-| | Start fading | Below 20 %, 30 %, **40 %**, 50 % |
-| | Frame rate | 15, **20**, 30, 60 fps |
-
-## Build
-
-The app builds without Gradle or Android Studio, from the command line.
-
-You need:
-- `javac` (Java 8 or newer), `aapt2`, `zipalign` and `apksigner`
-- the Android 6 platform library: `android-sdk-platform-23`
-  (Debian/Ubuntu: `apt install android-sdk-platform-23`)
-- `dalvik-exchange` (`apt install dalvik-exchange`)
-- Python 3 for generating geometry
-
-Then:
+## Build and install
 
 ```sh
 cd android-wallpaper
@@ -60,37 +12,15 @@ cd android-wallpaper
 adb install -r tomato-wallpaper.apk
 ```
 
-The first build creates a signing key at `~/.android/tomato-debug.keystore`.
-**Keep it.** Android only installs updates signed with the same key, so a new
-key means users have to uninstall first. Back it up, and set a real password
-before sharing builds more widely (the script uses the default `android`).
+Needs `javac` (8+), `aapt2`, `zipalign`, `apksigner`, `dalvik-exchange`, Python 3 and `android-sdk-platform-23`. The first build creates `~/.android/tomato-debug.keystore`. Keep it: updates only install over builds signed with the same key.
 
-## Repository layout
+Open **Sunberry** on the phone and tap **Apply as wallpaper**.
+
+## Layout
 
 ```
-tomato.py              manim source of the boot, standby and shutdown animations
-export_svg.py          exports the final frame of the animation to SVG
-tomato-logo*.svg       the logo (transparent, light and dark versions)
-Tomato*.mp4            rendered animations, for reference
-android-wallpaper/
-  build.sh             builds and signs the APK
-  AndroidManifest.xml
-  src/org/tomato/wallpaper/
-    TomatoRenderer.java          the animation, ported from tomato.py
-    TomatoWallpaperService.java  the live wallpaper service
-    SettingsActivity.java        the settings screen
-    Palettes.java, Backgrounds.java, Settings.java
-    Geometry.java                generated from the logo (do not edit)
-  tools/
-    gen_geometry.py  writes Geometry.java from tomato-logo.svg
-    make_icon.py     renders the launcher icon (needs pycairo and Pillow)
-  res/                 icons, strings, settings and palette definitions
+android-wallpaper/   app source and build.sh
+tomato-logo.svg      the logo; Geometry.java is generated from it
 ```
 
-To change the logo, edit `tomato-logo.svg` and rebuild: `build.sh` regenerates
-`Geometry.java`. To regenerate the launcher icon, run
-`tools/make_icon.py ../tomato-logo.svg res`.
-
-## Licence
-
-GNU General Public License v3.0. See [LICENSE](LICENSE).
+Licence: GPL-3.0, see [LICENSE](LICENSE).
