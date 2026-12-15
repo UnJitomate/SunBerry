@@ -1,11 +1,5 @@
-# Android build output
-android-wallpaper/build/
-*.apk
-*.keystore
-*.jks
+# Plymouth build output
+plymouth/build/
 
-# manim / Python
-media/
 __pycache__/
 *.pyc
-*.idsig

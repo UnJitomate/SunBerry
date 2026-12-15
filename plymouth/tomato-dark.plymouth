@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Tomato Dark
+Description=Tomato boot and shutdown animation
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/tomato-dark
+ScriptFile=/usr/share/plymouth/themes/tomato-dark/tomato-dark.script

@@ -1,0 +1,78 @@
+# Tomato Plymouth theme (tomato), light: boot and shutdown animations.
+#
+# Boot uses frame-N.png (132 frames, the boot animation).
+# Shutdown and reboot use shutdown-N.png (90 frames, the TomatoFXShutdownLight scene).
+# The mode is read from Plymouth.GetMode(). See README.md in this folder.
+#
+#  - Centred: the sprite is placed from its own size and the window size.
+#  - One source frame per 50 Hz tick, every frame decoded before playback starts.
+#  - Shutdown starts on the finished tomato (shutdown-1 is on screen at once) and
+#    decodes the rest while it holds, so no blank frame appears after GNOME closes.
+
+BOOT_FRAMES = 132;
+SHUTDOWN_FRAMES = 90;
+DECODE_PER_TICK = 2;       # ~17 ms of decode per 20 ms tick while nothing moves
+
+is_down = 0;
+if (Plymouth.GetMode() == "shutdown")
+  {
+    is_down = 1;
+  }
+if (Plymouth.GetMode() == "reboot")
+  {
+    is_down = 1;
+  }
+
+if (is_down)
+  {
+    PREFIX = "shutdown-";
+    NFRAMES = SHUTDOWN_FRAMES;
+  }
+else
+  {
+    PREFIX = "frame-";
+    NFRAMES = BOOT_FRAMES;
+  }
+
+Window.SetBackgroundTopColor(0.9647, 0.9255, 0.8745);
+Window.SetBackgroundBottomColor(0.9647, 0.9255, 0.8745);
+
+cache[1] = Image(PREFIX + "1.png");
+pos_x = Window.GetX() + Math.Int((Window.GetWidth() - cache[1].GetWidth()) / 2);
+pos_y = Window.GetY() + Math.Int((Window.GetHeight() - cache[1].GetHeight()) / 2);
+
+tomato.sprite = Sprite();
+tomato.sprite.SetPosition(pos_x, pos_y, 0);
+tomato.shown = 0;
+loaded = 2;
+
+if (is_down)
+  {
+    tomato.sprite.SetImage(cache[1]);
+    tomato.shown = 1;
+  }
+
+fun refresh_callback ()
+  {
+    if (tomato.shown == NFRAMES)
+      return;
+
+    # Decode phase: boot shows the background only; shutdown holds frame 1.
+    if (loaded <= NFRAMES)
+      {
+        k = 0;
+        while (k < DECODE_PER_TICK && loaded <= NFRAMES)
+          {
+            cache[loaded] = Image(PREFIX + loaded + ".png");
+            loaded++;
+            k++;
+          }
+        return;
+      }
+
+    # Playback: one cached picture per tick, no decoding.
+    tomato.shown++;
+    tomato.sprite.SetImage(cache[tomato.shown]);
+  }
+
+Plymouth.SetRefreshFunction(refresh_callback);
