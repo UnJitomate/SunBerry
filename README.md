@@ -12,6 +12,15 @@ videos/      rendered animations (mp4), download and play on any OS
 plymouth/    the Plymouth theme, frame builder and installer
 ```
 
+## Videos
+
+| Video | Download |
+|---|---|
+| Shutdown, dark | [TomatoFXShutdownDark.mp4](https://github.com/UnJitomate/SunBerry/raw/SunBerry-L/videos/TomatoFXShutdownDark.mp4) |
+| Shutdown, light | [TomatoFXShutdownLight.mp4](https://github.com/UnJitomate/SunBerry/raw/SunBerry-L/videos/TomatoFXShutdownLight.mp4) |
+| Standby loop, dark | [TomatoStandbyDark.mp4](https://github.com/UnJitomate/SunBerry/raw/SunBerry-L/videos/TomatoStandbyDark.mp4) |
+| Standby loop, light | [TomatoStandbyLight.mp4](https://github.com/UnJitomate/SunBerry/raw/SunBerry-L/videos/TomatoStandbyLight.mp4) |
+
 ## Plymouth theme
 
 See [plymouth/README.md](plymouth/README.md).
